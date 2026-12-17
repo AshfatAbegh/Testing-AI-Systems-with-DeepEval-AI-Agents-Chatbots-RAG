@@ -7,3 +7,5 @@ langchain-core
 openai
 python-dotenv
 litellm
+mcp
+langchain-mcp-adapters

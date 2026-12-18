@@ -27,7 +27,7 @@ def support_agent(user_input: str) -> str:
 
 task_completion = TaskCompletionMetric(threshold=0.7,model="claude-sonnet-4-6")
 
-tool_correctness = ToolCorrectnessMetric()
+tool_correctness = ToolCorrectnessMetric(model="claude-sonnet-4-6")
 
 dataSet = EvaluationDataset(goldens= [
     Golden(input = "Where is my order ORD-1042?",

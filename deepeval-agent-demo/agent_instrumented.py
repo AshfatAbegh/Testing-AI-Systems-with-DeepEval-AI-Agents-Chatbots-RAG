@@ -104,10 +104,26 @@ agent = create_agent(
 deepeval_callback = CallbackHandler()
 
 
+def _run_async(coro):
+    """Run a coroutine on the thread's current event loop if one is already
+    set up (e.g. by deepeval's evals_iterator), instead of always spinning up
+    a brand-new loop via asyncio.run(). Mixing loops causes
+    "attached to a different loop" errors when this is called from inside
+    deepeval's own async evaluation context."""
+    try:
+        loop = asyncio.get_event_loop()
+        if loop.is_closed():
+            raise RuntimeError
+    except RuntimeError:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+    return loop.run_until_complete(coro)
+
+
 def support_agent(user_input: str) -> str:
     """Run the agent on a user message and return the final reply."""
     # --- (3) NEW: pass the callback handler in the .invoke() config ------
-    result = asyncio.run(agent.ainvoke(
+    result = _run_async(agent.ainvoke(
         {"messages": [{"role": "user", "content": user_input}]},
         config={"callbacks": [deepeval_callback]},
     ))

@@ -25,7 +25,7 @@ def support_agent(user_input: str) -> str:
 
 
 
-task_completion = TaskCompletionMetric(threshold=0.7,model="gpt-4o")
+task_completion = TaskCompletionMetric(threshold=0.7,model="claude-sonnet-4-6")
 
 tool_correctness = ToolCorrectnessMetric()
 

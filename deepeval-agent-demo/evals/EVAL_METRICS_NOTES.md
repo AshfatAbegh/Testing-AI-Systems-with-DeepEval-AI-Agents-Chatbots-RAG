@@ -286,7 +286,7 @@ RoleAdherenceMetric evaluates whether the chatbot **stays in character** through
 Chatbots are often given specific roles: "You are a customer support agent for an e-commerce company." If the bot starts giving medical advice, writing poetry, or breaking character in any way, it's a role adherence failure. This is especially important for customer-facing bots where brand consistency matters.
 
 **How it works:**
-- The `chatbot_role` is provided via the `ConversationalTestCase` (in this code, it's the `SYSTEM_PROMPT` from `chatbot.py`).
+- The `chatbot_role` is provided via the `ConversationalTestCase` (in this code, it's the `SYSTEM_PROMPT` from `../chatbot.py`).
 - The judge LLM reviews each response and checks whether it's consistent with the assigned role.
 - Score range: 0 to 1, threshold 0.7.
 

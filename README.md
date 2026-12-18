@@ -201,5 +201,5 @@ key.
 ## Related documentation
 
 - [Why AI evaluations are needed](deepeval-agent-demo/INTRO_WHY_AI_EVALS.md)
-- [Evaluation metrics notes](deepeval-agent-demo/EVAL_METRICS_NOTES.md)
+- [Evaluation metrics notes](deepeval-agent-demo/evals/EVAL_METRICS_NOTES.md)
 - [Claude Code repository guidance](deepeval-agent-demo/CLAUDE.md)

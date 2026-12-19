@@ -27,7 +27,7 @@ correctness = GEval(
         "as the expected output. Minor wording differences are acceptable; "
         "missing or wrong facts are not."
     ),
-    model="gpt-4o",
+    model="claude-sonnet-4-6",
     threshold=0.79,
     evaluation_params=[
         SingleTurnParams.INPUT,

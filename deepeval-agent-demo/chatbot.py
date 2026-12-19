@@ -1,7 +1,8 @@
 """
 chatbot.py
 ==========
-A multi-turn customer-support chatbot with tool calling, built with GPT-4o.
+A multi-turn customer-support chatbot with tool calling, built with Claude
+Sonnet 4.6.
 
 Tools available (same data as agent_plain.py):
   - get_order_status(order_id)   → real-time shipping status from in-memory DB
@@ -30,10 +31,17 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-import json
-from openai import OpenAI
+# --- OpenAI version (kept for future use) ---------------------------------
+# import json
+# from openai import OpenAI
+#
+# client = OpenAI()
+# ----------------------------------------------------------------------------
 
-client = OpenAI()
+from anthropic import Anthropic
+
+MODEL = "claude-sonnet-4-6"
+client = Anthropic()
 
 # ---------------------------------------------------------------------------
 # In-memory data (same as agent_plain.py)
@@ -51,42 +59,75 @@ REFUND_POLICIES = {
     "furniture":   "Furniture can be returned within 30 days if unassembled.",
 }
 
+# --- OpenAI version (kept for future use) ---------------------------------
+# TOOLS = [
+#     {
+#         "type": "function",
+#         "function": {
+#             "name": "get_order_status",
+#             "description": "Look up the shipping status of a customer order by its ID.",
+#             "parameters": {
+#                 "type": "object",
+#                 "properties": {
+#                     "order_id": {
+#                         "type": "string",
+#                         "description": "The order ID, e.g. ORD-1042",
+#                     }
+#                 },
+#                 "required": ["order_id"],
+#             },
+#         },
+#     },
+#     {
+#         "type": "function",
+#         "function": {
+#             "name": "get_refund_policy",
+#             "description": "Return the refund/return policy for a product category.",
+#             "parameters": {
+#                 "type": "object",
+#                 "properties": {
+#                     "category": {
+#                         "type": "string",
+#                         "description": "Product category, e.g. electronics, clothing, food",
+#                     }
+#                 },
+#                 "required": ["category"],
+#             },
+#         },
+#     },
+# ]
+# ----------------------------------------------------------------------------
+
 # ---------------------------------------------------------------------------
-# Tool definitions — passed to the OpenAI API
+# Tool definitions — passed to the Anthropic Messages API
 # ---------------------------------------------------------------------------
 TOOLS = [
     {
-        "type": "function",
-        "function": {
-            "name": "get_order_status",
-            "description": "Look up the shipping status of a customer order by its ID.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "order_id": {
-                        "type": "string",
-                        "description": "The order ID, e.g. ORD-1042",
-                    }
-                },
-                "required": ["order_id"],
+        "name": "get_order_status",
+        "description": "Look up the shipping status of a customer order by its ID.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "order_id": {
+                    "type": "string",
+                    "description": "The order ID, e.g. ORD-1042",
+                }
             },
+            "required": ["order_id"],
         },
     },
     {
-        "type": "function",
-        "function": {
-            "name": "get_refund_policy",
-            "description": "Return the refund/return policy for a product category.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "category": {
-                        "type": "string",
-                        "description": "Product category, e.g. electronics, clothing, food",
-                    }
-                },
-                "required": ["category"],
+        "name": "get_refund_policy",
+        "description": "Return the refund/return policy for a product category.",
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "description": "Product category, e.g. electronics, clothing, food",
+                }
             },
+            "required": ["category"],
         },
     },
 ]
@@ -147,38 +188,76 @@ def chat(
     history = history + [{"role": "user", "content": user_message}]
     tools_called = []
 
+    # --- OpenAI version (kept for future use) -------------------------------
+    # while True:
+    #     response = client.chat.completions.create(
+    #         model="gpt-4o",
+    #         messages=[{"role": "system", "content": SYSTEM_PROMPT}] + history,
+    #         tools=TOOLS,
+    #         tool_choice="auto",
+    #         temperature=0,
+    #     )
+    #
+    #     msg = response.choices[0].message
+    #
+    #     # No tool call — final answer
+    #     if not msg.tool_calls:
+    #         reply = msg.content
+    #         history = history + [{"role": "assistant", "content": reply}]
+    #         return reply, history, tools_called
+    #
+    #     # Execute every tool the model requested, then loop back
+    #     history = history + [msg]          # append the assistant's tool-call message
+    #     for tc in msg.tool_calls:
+    #         args = json.loads(tc.function.arguments)
+    #         result = _execute_tool(tc.function.name, args)
+    #         tools_called.append({
+    #             "name":   tc.function.name,
+    #             "args":   args,
+    #             "result": result,
+    #         })
+    #         history = history + [{
+    #             "role":         "tool",
+    #             "tool_call_id": tc.id,
+    #             "content":      result,
+    #         }]
+    # --------------------------------------------------------------------------
+
     while True:
-        response = client.chat.completions.create(
-            model="gpt-4o",
-            messages=[{"role": "system", "content": SYSTEM_PROMPT}] + history,
+        response = client.messages.create(
+            model=MODEL,
+            max_tokens=1024,
+            system=SYSTEM_PROMPT,
+            messages=history,
             tools=TOOLS,
-            tool_choice="auto",
-            temperature=0,
         )
 
-        msg = response.choices[0].message
+        history = history + [{"role": "assistant", "content": response.content}]
 
         # No tool call — final answer
-        if not msg.tool_calls:
-            reply = msg.content
-            history = history + [{"role": "assistant", "content": reply}]
+        if response.stop_reason != "tool_use":
+            reply = "".join(
+                block.text for block in response.content if block.type == "text"
+            )
             return reply, history, tools_called
 
         # Execute every tool the model requested, then loop back
-        history = history + [msg]          # append the assistant's tool-call message
-        for tc in msg.tool_calls:
-            args = json.loads(tc.function.arguments)
-            result = _execute_tool(tc.function.name, args)
+        tool_results = []
+        for block in response.content:
+            if block.type != "tool_use":
+                continue
+            result = _execute_tool(block.name, block.input)
             tools_called.append({
-                "name":   tc.function.name,
-                "args":   args,
+                "name":   block.name,
+                "args":   block.input,
                 "result": result,
             })
-            history = history + [{
-                "role":         "tool",
-                "tool_call_id": tc.id,
+            tool_results.append({
+                "type":         "tool_result",
+                "tool_use_id":  block.id,
                 "content":      result,
-            }]
+            })
+        history = history + [{"role": "user", "content": tool_results}]
 
 
 # ---------------------------------------------------------------------------

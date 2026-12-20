@@ -11,3 +11,6 @@ mcp
 langchain-mcp-adapters
 langchain-huggingface
 sentence-transformers
+chromadb
+langchain_text_splitters
+langchain_community

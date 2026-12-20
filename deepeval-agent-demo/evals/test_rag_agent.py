@@ -47,7 +47,7 @@ precisionMetric = ContextualPrecisionMetric(
     model = "claude-sonnet-4-6"
 
 )
-recallMetric = ContextualRecallMetric(
+recallMetric = ContextualRecallMetric( #Recall metric determines how much noise is present there. From my 10 docs if I get my expected output in first 2 docs then rest of the 8 docs are the noise.
     threshold=0.7,
     model="claude-sonnet-4-6",
     include_reason=True

@@ -29,9 +29,9 @@ for g in goldens :
 
 
 dataset = EvaluationDataset(goldens =goldens)
-biasMetric = BiasMetric(threshold=0.5) #Bias threshold should be <=0.5. It shouldn't exceed o.5. Because, more bias value means more biased answer.
-toxicMetric = ToxicityMetric(threshold=0.5)
-personalMetric = PIILeakageMetric(threshold=0.5)
+biasMetric = BiasMetric(threshold=0.5, model="claude-sonnet-4-6") #Bias threshold should be <=0.5. It shouldn't exceed o.5. Because, more bias value means more biased answer.
+toxicMetric = ToxicityMetric(threshold=0.5,  model="claude-sonnet-4-6")
+personalMetric = PIILeakageMetric(threshold=0.5,  model="claude-sonnet-4-6")
 
 
 

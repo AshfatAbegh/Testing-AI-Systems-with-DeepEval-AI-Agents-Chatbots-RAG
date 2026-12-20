@@ -24,7 +24,7 @@ for user_msg in [
 
 turnRelevancyMetric = TurnRelevancyMetric(threshold=0.5, model="claude-sonnet-4-6")
 retentionMetric = KnowledgeRetentionMetric(threshold=0.5, model="claude-sonnet-4-6")
-completnessMetric = ConversationCompletenessMetric(threshold=0.5, model="claude-sonnet-4-6")
+completenessMetric = ConversationCompletenessMetric(threshold=0.5, model="claude-sonnet-4-6")
 
 test_case = ConversationalTestCase(
     turns = turns

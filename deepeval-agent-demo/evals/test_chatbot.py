@@ -30,4 +30,4 @@ test_case = ConversationalTestCase(
     turns = turns
 )
 
-evaluate(test_cases = [test_case], metrics = [turnRelevancyMetric,retentionMetric,completnessMetric])
+evaluate(test_cases = [test_case], metrics = [turnRelevancyMetric,retentionMetric,completenessMetric])

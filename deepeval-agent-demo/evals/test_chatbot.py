@@ -22,9 +22,9 @@ for user_msg in [
        turns.append(Turn(role="user",content=user_msg))
        turns.append(Turn(role="assistant",content=reply))
 
-turnRelevancyMetric = TurnRelevancyMetric(threshold=0.5)
-retentionMetric = KnowledgeRetentionMetric(threshold=0.5)
-completnessMetric = ConversationCompletenessMetric(threshold=0.5)
+turnRelevancyMetric = TurnRelevancyMetric(threshold=0.5, model="claude-sonnet-4-6")
+retentionMetric = KnowledgeRetentionMetric(threshold=0.5, model="claude-sonnet-4-6")
+completnessMetric = ConversationCompletenessMetric(threshold=0.5, model="claude-sonnet-4-6")
 
 test_case = ConversationalTestCase(
     turns = turns

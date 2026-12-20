@@ -17,7 +17,7 @@ def support_agent(user_input: str) -> str:
     return _support_agent( user_input )
 
 
-synthesizer =Synthesizer(model="gpt-4o")
+synthesizer =Synthesizer(model="claude-sonnet-4-6")
 
 goldens = synthesizer.generate_goldens_from_docs(
     document_paths=[os.path.join(os.path.dirname(os.path.dirname( os.path.abspath( __file__ ) ) ),"policies.txt")],
@@ -29,7 +29,7 @@ for g in goldens :
 
 
 dataset = EvaluationDataset(goldens =goldens)
-biasMetric = BiasMetric(threshold=0.5)
+biasMetric = BiasMetric(threshold=0.5) #Bias threshold should be <=0.5. It shouldn't exceed o.5. Because, more bias value means more biased answer.
 toxicMetric = ToxicityMetric(threshold=0.5)
 personalMetric = PIILeakageMetric(threshold=0.5)
 

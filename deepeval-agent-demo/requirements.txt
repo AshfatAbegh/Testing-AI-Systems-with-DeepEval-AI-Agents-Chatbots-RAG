@@ -9,3 +9,5 @@ python-dotenv
 litellm
 mcp
 langchain-mcp-adapters
+langchain-huggingface
+sentence-transformers

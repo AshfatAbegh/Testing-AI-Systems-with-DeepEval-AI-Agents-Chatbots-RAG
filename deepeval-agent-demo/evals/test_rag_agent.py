@@ -44,25 +44,25 @@ dataset = EvaluationDataset(goldens = [
 
 precisionMetric = ContextualPrecisionMetric(
     threshold=0.7,
-    model = "gpt-4o"
+    model = "claude-sonnet-4-6"
 
 )
 recallMetric = ContextualRecallMetric(
     threshold=0.7,
-    model="gpt-4o",
+    model="claude-sonnet-4-6",
     include_reason=True
 )
 
 relevancyMetric = AnswerRelevancyMetric(
     threshold=0.7,
-    model="gpt-4o",
+    model="claude-sonnet-4-6",
     include_reason=True
 )
 
 
 faithfulMetric = FaithfulnessMetric(
     threshold=0.7,
-    model="gpt-4o",
+    model="claude-sonnet-4-6",
     include_reason=True
 )
 

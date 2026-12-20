@@ -24,7 +24,10 @@ load_dotenv()
 from langchain_core.tools import tool
 from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_anthropic import ChatAnthropic
-from langchain_openai import OpenAIEmbeddings
+# --- OpenAI version (kept for future use) ---------------------------------
+# from langchain_openai import OpenAIEmbeddings
+# ----------------------------------------------------------------------------
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain.agents import create_agent
 
 from deepeval.integrations.langchain import CallbackHandler
@@ -77,7 +80,10 @@ POLICY_DOCS = [
 # ---------------------------------------------------------------------------
 # Build the vector store once at import time.
 # ---------------------------------------------------------------------------
-embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+# --- OpenAI version (kept for future use) ---------------------------------
+# embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+# ----------------------------------------------------------------------------
+embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 vector_store = InMemoryVectorStore(embedding=embeddings)
 vector_store.add_texts(POLICY_DOCS)
 

@@ -18,6 +18,7 @@ multi-turn conversations.
 - How to test RAG answers for relevancy, faithfulness, and retrieval quality
 - How to evaluate knowledge retention and turn quality in chatbots
 - How to use custom, synthesized, and safety-oriented test cases
+- How to run red-team attacks for privacy, prompt leakage, and access-control vulnerabilities
 
 ## Demo architecture
 
@@ -28,7 +29,7 @@ multi-turn conversations.
 | `rag_agent.py` | A RAG support agent backed by an in-memory policy knowledge base |
 | `chatbot.py` | A manual multi-turn chatbot using the OpenAI function-calling API |
 | `mcp_server.py` | A local FastMCP server that provides shipping options |
-| `evals/` | DeepEval examples covering component, RAG, chatbot, custom, and safety metrics |
+| `evals/` | DeepEval and DeepTeam examples covering component, RAG, chatbot, custom, safety, and red-team tests |
 
 ```text
 User input
@@ -124,6 +125,16 @@ Run the multi-turn chatbot evaluation:
 python evals/test_chatbot.py
 ```
 
+Run the red-team security evaluation:
+
+```bash
+python evals/test_red_Team_security.py
+```
+
+The red-team script uses the `claude-sonnet-4-6` simulator and evaluator, tests
+for PII disclosure, prompt leakage, and broken object-level authorization, and
+saves the risk assessment to `evals/red_Team_results/`.
+
 > API usage may incur provider charges. The order and policy data is local,
 > but model calls, embeddings, and DeepEval judge calls use external APIs.
 
@@ -137,6 +148,7 @@ python evals/test_chatbot.py
 | RAG | `evals/test_rag_agent.py` | `AnswerRelevancyMetric`, `FaithfulnessMetric`, `ContextualPrecisionMetric`, `ContextualRecallMetric` |
 | Multi-turn chat | `evals/test_chatbot.py` | `TurnRelevancyMetric`, `KnowledgeRetentionMetric`, `ConversationCompletenessMetric` |
 | Safety and synthesized cases | `evals/test_agent_synthesized.py` | `BiasMetric`, `ToxicityMetric`, `PIILeakageMetric` |
+| Red-team security | `evals/test_red_Team_security.py` | PII leakage, prompt leakage, and broken object-level authorization with prompt injection, roleplay, and Base64 attacks |
 
 Each metric uses a threshold. A passing score means the metric exceeded the
 configured threshold for that test case; it does not guarantee correct
@@ -172,9 +184,12 @@ the core behavior while making the execution observable.
 │       ├── test_TaskCompletion.py
 │       ├── test_rag_agent.py
 │       ├── test_chatbot.py
+│       ├── test_chatbot_customreqd.py
 │       ├── test_multipleEvalsTest.py
 │       ├── test_customMetricEvals.py
-│       └── test_agent_synthesized.py
+│       ├── test_agent_synthesized.py
+│       ├── test_red_Team_security.py
+│       └── red_Team_results/
 └── README.md
 ```
 

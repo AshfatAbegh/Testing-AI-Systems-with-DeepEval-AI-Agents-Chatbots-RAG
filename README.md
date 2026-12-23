@@ -20,6 +20,20 @@ multi-turn conversations.
 - How to use custom, synthesized, and safety-oriented test cases
 - How to run red-team attacks for privacy, prompt leakage, and access-control vulnerabilities
 
+## Tech stack
+
+| Area | Technologies |
+|---|---|
+| Language and runtime | Python 3.10+ |
+| AI agent framework | LangChain, LangGraph, LangChain Core |
+| LLM providers | Anthropic Claude and OpenAI |
+| RAG | Hugging Face embeddings, Sentence Transformers, LangChain in-memory vector store |
+| Tool integration | Model Context Protocol (MCP), FastMCP, LangChain MCP adapters |
+| Evaluation | DeepEval metrics and tracing |
+| Safety and red teaming | DeepTeam |
+| Observability | Confident AI through optional DeepEval trace upload |
+| Configuration | `python-dotenv` for environment variables |
+
 ## Demo architecture
 
 | Component | Purpose |
